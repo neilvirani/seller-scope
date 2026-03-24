@@ -1,65 +1,185 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useMemo, useState } from "react";
+
+export default function HomePage() {
+  const [sellingPrice, setSellingPrice] = useState(29.99);
+  const [productCost, setProductCost] = useState(10);
+  const [shippingCost, setShippingCost] = useState(2);
+  const [fbaFee, setFbaFee] = useState(4);
+  const [referralRate, setReferralRate] = useState(15);
+
+  const { referralFee, totalCost, profit, roi, margin } = useMemo(() => {
+    const referralFeeCalc = (sellingPrice * referralRate) / 100;
+    const totalCostCalc =
+      productCost + shippingCost + fbaFee + referralFeeCalc;
+    const profitCalc = sellingPrice - totalCostCalc;
+    const roiCalc =
+      productCost + shippingCost > 0
+        ? (profitCalc / (productCost + shippingCost)) * 100
+        : 0;
+    const marginCalc =
+      sellingPrice > 0 ? (profitCalc / sellingPrice) * 100 : 0;
+
+    return {
+      referralFee: referralFeeCalc,
+      totalCost: totalCostCalc,
+      profit: profitCalc,
+      roi: roiCalc,
+      margin: marginCalc,
+    };
+  }, [sellingPrice, productCost, shippingCost, fbaFee, referralRate]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            SellerScope MVP 🚀
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen bg-slate-50 text-slate-900">
+      <section className="mx-auto max-w-7xl px-6 py-14">
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <div className="mb-4 inline-flex rounded-full border border-slate-200 bg-white px-3 py-1 text-sm text-slate-600">
+              SellerScope MVP
+            </div>
+            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+              Profit analysis and product research for Amazon sellers
+            </h1>
+            <p className="mt-4 max-w-xl text-lg leading-8 text-slate-600">
+              Check product profitability in seconds. Start with a simple MVP
+              calculator, then expand into review analysis, opportunity scoring,
+              and seller workflows.
+            </p>
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p className="text-sm text-slate-500">Fast checks</p>
+                <p className="mt-2 text-lg font-semibold">Instant ROI</p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p className="text-sm text-slate-500">Simple UI</p>
+                <p className="mt-2 text-lg font-semibold">No clutter</p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p className="text-sm text-slate-500">Future modules</p>
+                <p className="mt-2 text-lg font-semibold">Review AI</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold">Profit Calculator</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Enter your numbers and see whether the product is worth it.
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <NumberField
+                label="Selling Price ($)"
+                value={sellingPrice}
+                onChange={setSellingPrice}
+              />
+              <NumberField
+                label="Product Cost ($)"
+                value={productCost}
+                onChange={setProductCost}
+              />
+              <NumberField
+                label="Shipping Cost ($)"
+                value={shippingCost}
+                onChange={setShippingCost}
+              />
+              <NumberField
+                label="FBA Fee ($)"
+                value={fbaFee}
+                onChange={setFbaFee}
+              />
+              <NumberField
+                label="Referral Rate (%)"
+                value={referralRate}
+                onChange={setReferralRate}
+              />
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <MetricCard
+                label="Referral Fee"
+                value={`$${referralFee.toFixed(2)}`}
+              />
+              <MetricCard
+                label="Total Cost"
+                value={`$${totalCost.toFixed(2)}`}
+              />
+              <MetricCard
+                label="Profit"
+                value={`$${profit.toFixed(2)}`}
+                highlight={profit > 0}
+              />
+              <MetricCard
+                label="ROI"
+                value={`${roi.toFixed(1)}%`}
+                highlight={roi > 0}
+              />
+              <MetricCard
+                label="Margin"
+                value={`${margin.toFixed(1)}%`}
+                highlight={margin > 0}
+              />
+            </div>
+
+            <div className="mt-6 rounded-2xl bg-slate-100 p-4 text-sm leading-6 text-slate-600">
+              Formula: Selling Price - Referral Fee - FBA Fee - Product Cost -
+              Shipping Cost
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </section>
+    </main>
+  );
+}
+
+function NumberField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div>
+      <label className="mb-2 block text-sm font-medium text-slate-700">
+        {label}
+      </label>
+      <input
+        type="number"
+        step="0.01"
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none ring-0 transition focus:border-slate-400"
+      />
+    </div>
+  );
+}
+
+function MetricCard({
+  label,
+  value,
+  highlight = false,
+}: {
+  label: string;
+  value: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <p className="text-sm text-slate-500">{label}</p>
+      <p
+        className={`mt-2 text-2xl font-bold ${
+          highlight ? "text-emerald-600" : "text-slate-900"
+        }`}
+      >
+        {value}
+      </p>
     </div>
   );
 }
