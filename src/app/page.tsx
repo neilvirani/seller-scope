@@ -1,8 +1,8 @@
-import { HeroSection } from "./hero-section";
-import { ProfitCalculator } from "./profit-calculator";
-import { ReviewAnalyzerSection } from "./review-analyzer-section";
+import { HeroSection } from "../components/HeroSection";
+import { ProfitCalculator } from "../components/ProfitCalculator";
+import { ReviewAnalyzer } from "../components/ReviewAnalyzer";
 
-export function HomePage() {
+export default function Page() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <section className="mx-auto max-w-7xl px-6 py-14">
@@ -11,7 +11,7 @@ export function HomePage() {
           <ProfitCalculator />
         </div>
       </section>
-      <ReviewAnalyzerSection />
+      <ReviewAnalyzer />
     </main>
   );
 }
