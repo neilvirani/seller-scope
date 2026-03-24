@@ -1,5 +1,6 @@
 import { HeroSection } from "./hero-section";
 import { ProfitCalculator } from "./profit-calculator";
+import { ReviewAnalyzerSection } from "./review-analyzer-section";
 
 export function HomePage() {
   return (
@@ -10,6 +11,7 @@ export function HomePage() {
           <ProfitCalculator />
         </div>
       </section>
+      <ReviewAnalyzerSection />
     </main>
   );
 }
